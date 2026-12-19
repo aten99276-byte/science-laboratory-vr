@@ -226,6 +226,7 @@
 </a-scene>
 
 <script>
+
 let studied = new Set();
 
 function showPanel(title, description) {
@@ -240,41 +241,51 @@ function closePanel() {
 
 AFRAME.registerComponent("experiment", {
   schema: {
-    title: {type:"string"},
-    description: {type:"string"}
+    title: {type: "string"},
+    description: {type: "string"}
   },
-  init: function() {
-    this.el.classList.add("interactive");
-    this.el.setAttribute("data-title", this.data.title);
-    this.el.addEventListener("click", () => {
-      showPanel(this.data.title, this.data.description);
-      if (!studied.has(this.data.title)) {
-        studied.add(this.data.title);
-        document.getElementById("count").textContent = studied.size;
+
+  init: function () {
+    const el = this.el;
+    const title = this.data.title;
+    const description = this.data.description;
+
+    el.classList.add("interactive");
+
+    el.addEventListener("click", function () {
+      showPanel(title, description);
+
+      if (!studied.has(title)) {
+        studied.add(title);
+        document.getElementById("count").textContent =
+          studied.size;
       }
     });
   }
 });
 
-// Добавляем ножки столов программно
+// Ножки столов
 window.addEventListener("load", () => {
   const legs = document.querySelector("#legs");
+
   const positions = [
-    [-7, -3],[-3, -3],[-7, -8],[-3, -8],
-    [3, -3],[7, -3],[3, -8],[7, -8]
+    [-7,-3],[-3,-3],[-7,-8],[-3,-8],
+    [3,-3],[7,-3],[3,-8],[7,-8]
   ];
+
   positions.forEach(([x,z]) => {
     [-0.75,0.75].forEach(offset => {
       const leg = document.createElement("a-box");
       leg.setAttribute("position", `${x} 0.48 ${z+offset}`);
-      leg.setAttribute("width","0.13");
-      leg.setAttribute("height","0.95");
-      leg.setAttribute("depth","0.13");
-      leg.setAttribute("material","color:#526b7b; metalness:0.8");
+      leg.setAttribute("width", "0.13");
+      leg.setAttribute("height", "0.95");
+      leg.setAttribute("depth", "0.13");
+      leg.setAttribute("material", "color:#526b7b; metalness:0.8");
       legs.appendChild(leg);
     });
   });
 });
+
 </script>
 </body>
 </html>
