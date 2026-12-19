@@ -8,413 +8,626 @@
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#071321;color:#eafaff}
-button{cursor:pointer;font-weight:bold;border:1px solid #36c9f5;background:#103c59;color:white;border-radius:10px;padding:12px 17px}
-button:hover{background:#12648a}
-#app{position:fixed;inset:0;z-index:5;pointer-events:none}
-#top{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(700px,94%);padding:12px;text-align:center;background:#071a2ddd;border:1px solid #2685a8;border-radius:13px;pointer-events:auto}
-#top h1{font-size:19px;margin:0 0 5px;color:#78e5ff}
-#top p{font-size:12px;margin:0;color:#b6dce9}
-#progress{position:absolute;top:15px;right:15px;padding:12px;background:#071a2de8;border:1px solid #2685a8;border-radius:10px;pointer-events:auto}
-#menu{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(760px,94%);max-height:72vh;overflow:auto;padding:20px;background:#071a2df2;border:1px solid #35bde9;border-radius:18px;pointer-events:auto;box-shadow:0 0 35px #087ca344}
-#menu h2{text-align:center;color:#79e5ff;margin:4px 0 8px}
-#menu .intro{text-align:center;color:#c5e8f1;line-height:1.5}
-#subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.subject{padding:17px;text-align:left;min-height:120px;background:linear-gradient(145deg,#123d5b,#0b263e)}
-.subject strong{display:block;font-size:18px;margin-bottom:8px;color:#8ceaff}
-.subject span{font-size:13px;line-height:1.4;color:#d4eaf2}
-#lesson{display:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(650px,94%);max-height:75vh;overflow:auto;padding:22px;background:#071a2df5;border:1px solid #35bde9;border-radius:18px;pointer-events:auto}
-#lesson h2{color:#78e5ff;margin-top:0}
-#lesson p{line-height:1.65;color:#e0f0f5}
-#lesson .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
-#quiz{display:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(560px,94%);padding:22px;background:#071a2df5;border:1px solid #35bde9;border-radius:18px;pointer-events:auto}
-#quiz h2{color:#78e5ff}
-#answers{display:grid;gap:9px;margin:15px 0}
+body{margin:0;background:#061321;color:#eaf8ff;font-family:Arial,sans-serif}
+button{border:1px solid #38c9f3;background:#10415e;color:white;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer}
+button:hover{background:#17678a}
+button:disabled{opacity:.45;cursor:not-allowed}
+#app{position:fixed;inset:0;z-index:10;pointer-events:none}
+#top,#stats,#hint,#actions{pointer-events:auto}
+#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;background:#071a2de8;border:1px solid #277b9e;border-radius:12px;padding:9px 18px;width:min(620px,94%)}
+#top h1{font-size:17px;color:#80eaff;margin:0 0 4px}
+#top p{font-size:12px;margin:0;color:#c5e8f1}
+#stats{position:absolute;right:12px;top:12px;background:#071a2de8;border:1px solid #277b9e;border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
+#hint{position:absolute;left:12px;bottom:65px;background:#071a2de8;border:1px solid #277b9e;border-radius:9px;padding:10px;font-size:12px;line-height:1.5;max-width:245px}
+#actions{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:96%}
+.panel{pointer-events:auto;display:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(680px,94%);max-height:78vh;overflow:auto;padding:20px;background:#071a2df5;border:1px solid #39c9ef;border-radius:16px;box-shadow:0 10px 40px #0009}
+.panel h2{margin:0 0 10px;color:#82eaff}
+.panel p{line-height:1.6;color:#e0f1f7}
+#facultyChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.faculty{min-height:105px;text-align:left;background:linear-gradient(145deg,#154766,#0a263e)}
+.faculty b{display:block;color:#8ceaff;font-size:17px;margin-bottom:7px}
+.faculty small{font-size:12px;line-height:1.4;color:#d8edf4}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+#answers{display:grid;gap:8px;margin:14px 0}
 #answers button{text-align:left}
-#message{min-height:25px;color:#8ceaff}
-#bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:95%;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto}
-#bottom button{font-size:13px}
-#hint{position:absolute;left:12px;bottom:75px;max-width:230px;padding:10px;background:#071a2de0;border-radius:9px;font-size:12px;line-height:1.5;pointer-events:auto}
-.hidden{display:none!important}
+#feedback{min-height:24px;color:#8ceaff}
+#toast{position:absolute;left:50%;top:82px;transform:translateX(-50%);background:#092b40ed;border:1px solid #38c9f3;border-radius:9px;padding:9px 14px;display:none;pointer-events:none;text-align:center}
 @media(max-width:550px){
-#subjects{grid-template-columns:1fr}
-#top h1{font-size:16px}
-#progress{top:78px;right:8px;font-size:12px}
+#facultyChoices{grid-template-columns:1fr}
+#top h1{font-size:14px}
+#stats{top:68px;font-size:11px}
 #hint{display:none}
+.panel{top:55%;padding:15px}
 }
 </style>
 </head>
+
 <body>
-
 <div id="app">
-  <header id="top">
-    <h1>ВИРТУАЛЬНАЯ АКАДЕМИЯ НАУК VR</h1>
-    <p>Обучайся • Исследуй • Экспериментируй</p>
-  </header>
 
-  <div id="progress">
-    Баллы: <b id="score">0</b><br>
-    Уроки: <b id="completed">0</b> / 4
-  </div>
+<header id="top">
+<h1>ВИРТУАЛЬНАЯ АКАДЕМИЯ НАУК VR</h1>
+<p>Исследуй академию • Посещай уроки • Получай баллы</p>
+</header>
 
-  <section id="menu">
-    <h2>Добро пожаловать в академию!</h2>
-    <p class="intro">Выбери учебное направление. Изучи материал, выполни практическое задание и проверь свои знания.</p>
-    <div id="subjects">
-      <button class="subject" data-subject="chemistry">
-        <strong>⚗ ХИМИЯ</strong>
-        <span>Вещества, атомы, молекулы и химические реакции.</span>
-      </button>
-      <button class="subject" data-subject="biology">
-        <strong>✚ БИОЛОГИЯ</strong>
-        <span>Клетки, ткани, органы и живые организмы.</span>
-      </button>
-      <button class="subject" data-subject="physics">
-        <strong>◉ ФИЗИКА</strong>
-        <span>Силы, магнетизм, электричество и свет.</span>
-      </button>
-      <button class="subject" data-subject="informatics">
-        <strong>⌘ ИНФОРМАТИКА</strong>
-        <span>Алгоритмы, логика и основы программирования.</span>
-      </button>
-    </div>
-  </section>
+<div id="stats">
+Баллы: <b id="score">0</b><br>
+Уроки: <b id="completed">0</b> / 4<br>
+Факультатив: <b id="chosen">не выбран</b>
+</div>
 
-  <section id="lesson">
-    <h2 id="lessonTitle"></h2>
-    <p id="lessonText"></p>
-    <div class="actions">
-      <button id="startQuiz">Перейти к заданию</button>
-      <button id="backMenu">Вернуться в академию</button>
-    </div>
-  </section>
+<div id="hint">
+<b>УПРАВЛЕНИЕ</b><br>
+W A S D — ходьба<br>
+Мышь — осмотр<br>
+E — взаимодействие рядом с дверью<br>
+Esc — освободить мышь<br>
+Кнопка VR — режим очков
+</div>
 
-  <section id="quiz">
-    <h2 id="quizTitle">Проверка знаний</h2>
-    <p id="question"></p>
-    <div id="answers"></div>
-    <div id="message"></div>
-    <button id="nextQuestion" class="hidden">Следующий вопрос</button>
-    <button id="finishQuiz" class="hidden">Завершить урок</button>
-  </section>
+<div id="toast"></div>
 
-  <div id="hint">
-    <b>УПРАВЛЕНИЕ</b><br>
-    W A S D — движение<br>
-    Мышь — осмотр<br>
-    Клавиша Esc — освободить мышь<br>
-    Кнопка VR — вход в VR-режим
-  </div>
+<section id="choosePanel" class="panel">
+<h2>Добро пожаловать в академию!</h2>
+<p>Сначала выбери один факультатив. После выбора отправляйся к соответствующей аудитории, подойди к светящейся панели и нажми E или коснись панели контроллером в VR.</p>
 
-  <div id="bottom">
-    <button id="showMenu">Главное меню</button>
-    <button id="resetProgress">Сбросить прогресс</button>
-  </div>
+<div id="facultyChoices">
+<button class="faculty" data-faculty="chemistry">
+<b>⚗ ХИМИЯ</b>
+<small>Вещества, атомы, молекулы и реакции.</small>
+</button>
+
+<button class="faculty" data-faculty="biology">
+<b>✚ БИОЛОГИЯ</b>
+<small>Клетки, живые организмы и микроскопия.</small>
+</button>
+
+<button class="faculty" data-faculty="physics">
+<b>◉ ФИЗИКА</b>
+<small>Силы, движение, магнетизм и энергия.</small>
+</button>
+
+<button class="faculty" data-faculty="informatics">
+<b>⌘ ИНФОРМАТИКА</b>
+<small>Алгоритмы, логика и программирование.</small>
+</button>
+</div>
+</section>
+
+<section id="lessonPanel" class="panel">
+<h2 id="lessonTitle"></h2>
+<p id="lessonText"></p>
+<p id="practiceText"></p>
+<div class="row">
+<button id="practiceBtn">Выполнить практику (+20)</button>
+<button id="testBtn" disabled>Начать тест</button>
+<button id="closeLesson">Закрыть</button>
+</div>
+</section>
+
+<section id="quizPanel" class="panel">
+<h2 id="quizTitle">Проверка знаний</h2>
+<p id="question"></p>
+<div id="answers"></div>
+<div id="feedback"></div>
+<div class="row">
+<button id="nextBtn" style="display:none">Следующий вопрос</button>
+<button id="finishBtn" style="display:none">Завершить тест</button>
+</div>
+</section>
+
+<section id="resultPanel" class="panel">
+<h2>Результат урока</h2>
+<p id="resultText"></p>
+<div class="row">
+<button id="resultClose">Продолжить исследование</button>
+</div>
+</section>
+
+<section id="profilePanel" class="panel">
+<h2>Профиль студента</h2>
+<p id="profileText"></p>
+<div class="row">
+<button id="profileClose">Закрыть</button>
+<button id="changeFaculty">Сменить факультатив</button>
+</div>
+</section>
+
+<div id="actions">
+<button id="profileBtn">Мой профиль</button>
+<button id="changeBtn">Выбрать факультатив</button>
+</div>
+
 </div>
 
 <a-scene
-  background="color:#071321"
-  renderer="antialias:true;colorManagement:true"
-  shadow="type:pcfsoft"
-  vr-mode-ui="enabled:true">
+background="color:#061321"
+renderer="antialias:true;colorManagement:true"
+shadow="type:pcfsoft"
+vr-mode-ui="enabled:true"
+webxr="optionalFeatures: dom-overlay; overlayElement: #app">
 
-  <a-light type="ambient" color="#b7d9ed" intensity="0.8"></a-light>
-  <a-light type="directional" position="-5 9 5" intensity="1.4" cast-shadow="true"></a-light>
-  <a-light type="point" position="0 4 -3" color="#27c9ff" intensity="2" distance="20"></a-light>
-  <a-light type="point" position="-8 3 -8" color="#5d63ff" intensity="1.3" distance="12"></a-light>
-  <a-light type="point" position="8 3 -8" color="#18d6c0" intensity="1.3" distance="12"></a-light>
+<a-assets>
+<a-mixin id="wall" material="color:#102c43;metalness:.45;roughness:.55"></a-mixin>
+</a-assets>
 
-  <!-- ФУТУРИСТИЧЕСКИЙ ХОЛЛ -->
-  <a-box position="0 -0.2 0" width="24" height="0.4" depth="24"
-    material="color:#172b3c;metalness:0.65;roughness:0.3" shadow="receive:true"></a-box>
-  <a-box position="0 6 -11.8" width="24" height="12" depth="0.3"
-    material="color:#102b40;metalness:0.4"></a-box>
-  <a-box position="-11.8 3 0" width="0.3" height="6" depth="24"
-    material="color:#102b40"></a-box>
-  <a-box position="11.8 3 0" width="0.3" height="6" depth="24"
-    material="color:#102b40"></a-box>
-  <a-box position="0 6 0" width="24" height="0.3" depth="24"
-    material="color:#102234"></a-box>
+<a-light type="ambient" color="#b8d9ec" intensity=".65"></a-light>
+<a-light type="directional" position="-4 9 5" intensity="1.1" cast-shadow="true"></a-light>
+<a-light type="point" position="0 4 -7" color="#20caff" intensity="2.2" distance="24"></a-light>
 
-  <!-- СВЕТОВЫЕ ЛИНИИ -->
-  <a-box position="0 0.025 -11.5" width="22" height="0.04" depth="0.06"
-    material="color:#24cfff;emissive:#24cfff;emissiveIntensity:2"></a-box>
-  <a-box position="-11.5 0.025 0" width="0.06" height="0.04" depth="22"
-    material="color:#24cfff;emissive:#24cfff;emissiveIntensity:2"></a-box>
-  <a-box position="11.5 0.025 0" width="0.06" height="0.04" depth="22"
-    material="color:#24cfff;emissive:#24cfff;emissiveIntensity:2"></a-box>
+<!-- ГЛАВНЫЙ ХОЛЛ -->
 
-  <!-- ЦЕНТРАЛЬНАЯ СТРУКТУРА -->
-  <a-cylinder position="0 0.15 -5" radius="2.3" height="0.3"
-    material="color:#29475d;metalness:0.8"></a-cylinder>
-  <a-torus position="0 0.34 -5" rotation="90 0 0"
-    radius="2.1" radius-tubular="0.035"
-    material="color:#31d8ff;emissive:#139acb;emissiveIntensity:2"></a-torus>
-  <a-cylinder position="0 1.5 -5" radius="0.12" height="2.3"
-    material="color:#2e718e;metalness:0.8"></a-cylinder>
-  <a-sphere position="0 2.8 -5" radius="0.48"
-    material="color:#36cfff;metalness:0.5;roughness:0.1;emissive:#126b9c;emissiveIntensity:0.7"></a-sphere>
-  <a-torus position="0 2.8 -5" radius="0.85" radius-tubular="0.025"
-    material="color:#70eaff;emissive:#28bce8;emissiveIntensity:2"></a-torus>
+<a-box position="0 -.2 -7" width="30" height=".4" depth="30"
+material="color:#172b3b;metalness:.65;roughness:.32"></a-box>
 
-  <!-- ЛАБОРАТОРНЫЕ СТАНЦИИ -->
-  <a-entity id="labChemistry">
-    <a-box position="-7 0.9 -5" width="3.5" height="0.18" depth="1.8"
-      material="color:#304d63;metalness:0.7"></a-box>
-    <a-cylinder position="-7 1.35 -5" radius="0.28" height="0.65"
-      material="color:#b6eaff;opacity:0.4;transparent:true"></a-cylinder>
-    <a-sphere position="-7 1.7 -5" radius="0.48"
-      material="color:#45bfe9;opacity:0.35;transparent:true"></a-sphere>
-    <a-sphere position="-7 1.48 -5" radius="0.3"
-      material="color:#138bca;opacity:0.8;transparent:true"></a-sphere>
-    <a-torus position="-7 1.98 -5" radius="0.3" radius-tubular="0.035"
-      material="color:#d9f7ff;metalness:0.8"></a-torus>
-    <a-entity position="-7 2.5 -5"
-      text="value:ХИМИЯ;align:center;color:#72e6ff;width:4"></a-entity>
-  </a-entity>
+<a-box position="0 5.5 -22" width="30" height="11" depth=".35" mixin="wall"></a-box>
+<a-box position="-14.8 5.5 -7" width=".35" height="11" depth="30" mixin="wall"></a-box>
+<a-box position="14.8 5.5 -7" width=".35" height="11" depth="30" mixin="wall"></a-box>
+<a-box position="0 11 -7" width="30" height=".3" depth="30" material="color:#0a2032"></a-box>
 
-  <a-entity id="labBiology">
-    <a-box position="7 0.9 -5" width="3.5" height="0.18" depth="1.8"
-      material="color:#304d63;metalness:0.7"></a-box>
-    <a-cylinder position="7 1.15 -5" radius="0.16" height="0.5"
-      material="color:#a9eaff;metalness:0.7"></a-cylinder>
-    <a-torus position="7 1.55 -5" radius="0.35" radius-tubular="0.09"
-      material="color:#8ceaff;metalness:0.7"></a-torus>
-    <a-cylinder position="7 1.85 -5.15" rotation="45 0 0"
-      radius="0.12" height="0.8" material="color:#8ceaff;metalness:0.8"></a-cylinder>
-    <a-sphere position="7 2.25 -5.4" radius="0.16"
-      material="color:#d9faff"></a-sphere>
-    <a-entity position="7 2.8 -5"
-      text="value:БИОЛОГИЯ;align:center;color:#72e6ff;width:4"></a-entity>
-  </a-entity>
+<a-box position="0 10.7 -7" width="25" height=".08" depth=".12"
+material="color:#2bd8ff;emissive:#19bde8;emissiveIntensity:2"></a-box>
 
-  <a-entity id="labPhysics">
-    <a-box position="-7 0.9 -9" width="3.5" height="0.18" depth="1.8"
-      material="color:#304d63;metalness:0.7"></a-box>
-    <a-box position="-7 1.3 -9" width="1.4" height="0.3" depth="0.45"
-      material="color:#d33b4b;metalness:0.6"></a-box>
-    <a-box position="-6.3 1.3 -9" width="0.7" height="0.32" depth="0.47"
-      material="color:#315bc4"></a-box>
-    <a-torus position="-7 1.8 -9" rotation="90 0 0"
-      radius="0.9" radius-tubular="0.025"
-      material="color:#36d8ff;emissive:#159acb;emissiveIntensity:1.4"></a-torus>
-    <a-entity position="-7 2.5 -9"
-      text="value:ФИЗИКА;align:center;color:#72e6ff;width:4"></a-entity>
-  </a-entity>
+<!-- ЦЕНТРАЛЬНАЯ КОНСТРУКЦИЯ -->
 
-  <a-entity id="labInformatics">
-    <a-box position="7 0.9 -9" width="3.5" height="0.18" depth="1.8"
-      material="color:#304d63;metalness:0.7"></a-box>
-    <a-box position="7 1.5 -9" width="1.5" height="0.9" depth="0.12"
-      material="color:#091521;metalness:0.5"></a-box>
-    <a-box position="7 1.5 -8.92" width="1.32" height="0.72" depth="0.02"
-      material="color:#0b6689;emissive:#087ca6;emissiveIntensity:0.7"></a-box>
-    <a-box position="7 1.02 -9" width="0.6" height="0.08" depth="0.4"
-      material="color:#728c9e;metalness:0.8"></a-box>
-    <a-entity position="7 2.5 -9"
-      text="value:ИНФОРМАТИКА;align:center;color:#72e6ff;width:4"></a-entity>
-  </a-entity>
+<a-cylinder position="0 .08 -7" radius="2.2" height=".16"
+material="color:#29495d;metalness:.8"></a-cylinder>
 
-  <!-- ДЕКОРАТИВНЫЕ КОЛОННЫ -->
-  <a-entity id="columns"></a-entity>
+<a-torus position="0 .18 -7" rotation="90 0 0"
+radius="1.95" radius-tubular=".035"
+material="color:#35d9ff;emissive:#139acb;emissiveIntensity:2"></a-torus>
 
-  <!-- КАМЕРА -->
-  <a-entity position="0 0 7">
-    <a-camera position="0 1.65 0"
-      wasd-controls="acceleration:18"
-      look-controls="pointerLockEnabled:false">
-    </a-camera>
-    <a-entity laser-controls="hand:right"
-      raycaster="objects:.vr-clickable;far:15"
-      line="color:#70eaff;opacity:0.8"></a-entity>
-    <a-entity laser-controls="hand:left"
-      raycaster="objects:.vr-clickable;far:15"
-      line="color:#70eaff;opacity:0.8"></a-entity>
-  </a-entity>
+<a-cylinder position="0 1.7 -7" radius=".13" height="3"
+material="color:#397a96;metalness:.8"></a-cylinder>
+
+<a-sphere position="0 3.35 -7" radius=".48"
+material="color:#36cfff;metalness:.55;roughness:.1;emissive:#126b9c;emissiveIntensity:.8"></a-sphere>
+
+<a-torus position="0 3.35 -7" radius=".82" radius-tubular=".025"
+material="color:#70eaff;emissive:#28bce8;emissiveIntensity:2"></a-torus>
+
+<a-entity position="0 4.2 -7"
+text="value:ЦЕНТРАЛЬНЫЙ ХОЛЛ;align:center;color:#8ceaff;width:8"></a-entity>
+
+<!-- АУДИТОРИЯ ХИМИИ -->
+
+<a-entity id="roomChem">
+<a-box position="-8 2.4 -14" width="10" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="-11.2 2.4 -8.8" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="-4.8 2.4 -8.8" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="-13 2.4 -11.4" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="-3 2.4 -11.4" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="-8 4.8 -11.4" width="10" height=".3" depth="5.5" material="color:#0b2639"></a-box>
+<a-box position="-8 .08 -11.4" width="9.7" height=".12" depth="5.2" material="color:#19384c"></a-box>
+
+<a-box position="-8 2.7 -13.78" width="2.8" height="1.5" depth=".04"
+material="color:#0a1928;emissive:#0b526c;emissiveIntensity:.6"></a-box>
+<a-entity position="-8 3 -13.7"
+text="value:ЛАБОРАТОРИЯ ХИМИИ;align:center;color:#8ceaff;width:5"></a-entity>
+
+<a-box position="-8 1 -10.5" width="4" height=".18" depth="1.1"
+material="color:#34556a;metalness:.7"></a-box>
+<a-box position="-8 .5 -10.5" width="3.6" height=".9" depth=".8" material="color:#203e53"></a-box>
+
+<a-cylinder position="-8 1.5 -10.5" radius=".18" height=".65"
+material="color:#b9f3ff;transparent:true;opacity:.35"></a-cylinder>
+<a-cone position="-8 1.95 -10.5" radius-bottom=".32" radius-top=".08" height=".35"
+material="color:#b9f3ff;transparent:true;opacity:.35"></a-cone>
+<a-cylinder position="-7.1 1.38 -10.5" radius=".16" height=".45"
+material="color:#58cfff;transparent:true;opacity:.65"></a-cylinder>
+<a-sphere position="-7.1 1.62 -10.5" radius=".22"
+material="color:#28a9ec;transparent:true;opacity:.7"></a-sphere>
+</a-entity>
+
+<!-- АУДИТОРИЯ БИОЛОГИИ -->
+
+<a-entity id="roomBio">
+<a-box position="8 2.4 -14" width="10" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="4.8 2.4 -8.8" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="11.2 2.4 -8.8" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="3 2.4 -11.4" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="13 2.4 -11.4" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="8 4.8 -11.4" width="10" height=".3" depth="5.5" material="color:#0b2639"></a-box>
+<a-box position="8 .08 -11.4" width="9.7" height=".12" depth="5.2" material="color:#19384c"></a-box>
+
+<a-box position="8 2.7 -13.78" width="2.8" height="1.5" depth=".04"
+material="color:#0a1928;emissive:#0b526c;emissiveIntensity:.6"></a-box>
+<a-entity position="8 3 -13.7"
+text="value:ЛАБОРАТОРИЯ БИОЛОГИИ;align:center;color:#8ceaff;width:5"></a-entity>
+
+<a-box position="8 1 -10.5" width="4" height=".18" depth="1.1"
+material="color:#34556a;metalness:.7"></a-box>
+<a-box position="8 .5 -10.5" width="3.6" height=".9" depth=".8" material="color:#203e53"></a-box>
+
+<!-- Микроскоп -->
+<a-cylinder position="7.6 1.35 -10.5" radius=".28" height=".16"
+material="color:#b5d9e8;metalness:.8"></a-cylinder>
+<a-cylinder position="7.6 1.75 -10.5" radius=".07" height=".7"
+material="color:#9bbbc9;metalness:.8"></a-cylinder>
+<a-cylinder position="7.6 2.05 -10.65" rotation="25 0 0" radius=".09" height=".48"
+material="color:#c4e4ed;metalness:.8"></a-cylinder>
+<a-sphere position="7.6 2.25 -10.8" radius=".12" material="color:#54cfff"></a-sphere>
+<a-sphere position="8.6 1.55 -10.5" radius=".28" material="color:#4acb91"></a-sphere>
+</a-entity>
+
+<!-- АУДИТОРИЯ ФИЗИКИ -->
+
+<a-entity id="roomPhysics">
+<a-box position="-8 2.4 0" width="10" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="-11.2 2.4 5.2" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="-4.8 2.4 5.2" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="-13 2.4 2.6" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="-3 2.4 2.6" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="-8 4.8 2.6" width="10" height=".3" depth="5.5" material="color:#0b2639"></a-box>
+<a-box position="-8 .08 2.6" width="9.7" height=".12" depth="5.2" material="color:#19384c"></a-box>
+
+<a-box position="-8 2.7 -.22" width="2.8" height="1.5" depth=".04"
+material="color:#0a1928;emissive:#0b526c;emissiveIntensity:.6"></a-box>
+<a-entity position="-8 3 -.15"
+text="value:ЛАБОРАТОРИЯ ФИЗИКИ;align:center;color:#8ceaff;width:5"></a-entity>
+
+<a-box position="-8 1 -1.5" width="4" height=".18" depth="1.1" material="color:#34556a"></a-box>
+<a-box position="-8 .5 -1.5" width="3.6" height=".9" depth=".8" material="color:#203e53"></a-box>
+<a-torus position="-8 1.8 -1.5" rotation="90 0 0" radius=".7" radius-tubular=".045"
+material="color:#4edcff;emissive:#158ab2;emissiveIntensity:1.5"></a-torus>
+<a-box position="-8 1.45 -1.5" width=".3" height=".7" depth=".3" material="color:#d84e5d"></a-box>
+<a-box position="-7.2 1.45 -1.5" width=".3" height=".7" depth=".3" material="color:#477be0"></a-box>
+</a-entity>
+
+<!-- АУДИТОРИЯ ИНФОРМАТИКИ -->
+
+<a-entity id="roomInfo">
+<a-box position="8 2.4 0" width="10" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="4.8 2.4 5.2" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="11.2 2.4 5.2" width="3.6" height="4.8" depth=".35" mixin="wall"></a-box>
+<a-box position="3 2.4 2.6" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="13 2.4 2.6" width=".35" height="4.8" depth="5.5" mixin="wall"></a-box>
+<a-box position="8 4.8 2.6" width="10" height=".3" depth="5.5" material="color:#0b2639"></a-box>
+<a-box position="8 .08 2.6" width="9.7" height=".12" depth="5.2" material="color:#19384c"></a-box>
+
+<a-box position="8 2.7 -.22" width="2.8" height="1.5" depth=".04"
+material="color:#0a1928;emissive:#0b526c;emissiveIntensity:.6"></a-box>
+<a-entity position="8 3 -.15"
+text="value:ЛАБОРАТОРИЯ ИНФОРМАТИКИ;align:center;color:#8ceaff;width:5"></a-entity>
+
+<a-box position="8 1 -1.5" width="4" height=".18" depth="1.1" material="color:#34556a"></a-box>
+<a-box position="8 .5 -1.5" width="3.6" height=".9" depth=".8" material="color:#203e53"></a-box>
+<a-box position="8 1.85 -1.5" width="1.6" height="1" depth=".12" material="color:#081522"></a-box>
+<a-box position="8 1.85 -1.42" width="1.4" height=".8" depth=".025"
+material="color:#087ba2;emissive:#087ba2;emissiveIntensity:.7"></a-box>
+</a-entity>
+
+<!-- ПАНЕЛИ ВХОДА -->
+
+<a-entity class="doorMarker vr-clickable" data-faculty="chemistry" position="-8 1.5 -8.45">
+<a-box width="1.25" height="1.45" depth=".14"
+material="color:#087ca6;emissive:#0b9ac7;emissiveIntensity:1.3"></a-box>
+<a-entity position="0 0 .09" text="value:ВХОД ХИМИЯ;align:center;color:white;width:2"></a-entity>
+</a-entity>
+
+<a-entity class="doorMarker vr-clickable" data-faculty="biology" position="8 1.5 -8.45">
+<a-box width="1.25" height="1.45" depth=".14"
+material="color:#087ca6;emissive:#0b9ac7;emissiveIntensity:1.3"></a-box>
+<a-entity position="0 0 .09" text="value:ВХОД БИОЛОГИЯ;align:center;color:white;width:2"></a-entity>
+</a-entity>
+
+<a-entity class="doorMarker vr-clickable" data-faculty="physics" position="-8 1.5 5.85">
+<a-box width="1.25" height="1.45" depth=".14"
+material="color:#087ca6;emissive:#0b9ac7;emissiveIntensity:1.3"></a-box>
+<a-entity position="0 0 .09" text="value:ВХОД ФИЗИКА;align:center;color:white;width:2"></a-entity>
+</a-entity>
+
+<a-entity class="doorMarker vr-clickable" data-faculty="informatics" position="8 1.5 5.85">
+<a-box width="1.25" height="1.45" depth=".14"
+material="color:#087ca6;emissive:#0b9ac7;emissiveIntensity:1.3"></a-box>
+<a-entity position="0 0 .09" text="value:ВХОД ИНФОРМАТИКА;align:center;color:white;width:2"></a-entity>
+</a-entity>
+
+<!-- ИГРОК И VR-КОНТРОЛЛЕРЫ -->
+
+<a-entity id="player" position="0 0 9">
+<a-camera id="camera" position="0 1.65 0"
+wasd-controls="acceleration:18"
+look-controls="pointerLockEnabled:false">
+<a-cursor fuse="false" raycaster="objects:.vr-clickable"
+material="color:#80eaff;shader:flat"></a-cursor>
+</a-camera>
+
+<a-entity laser-controls="hand:right"
+raycaster="objects:.vr-clickable;far:20"
+line="color:#70eaff;opacity:.85"></a-entity>
+
+<a-entity laser-controls="hand:left"
+raycaster="objects:.vr-clickable;far:20"
+line="color:#70eaff;opacity:.85"></a-entity>
+</a-entity>
+
 </a-scene>
 
 <script>
-const lessons = {
- chemistry:{
-  title:"Химия — строение вещества",
-  text:"Химия изучает вещества, их состав, строение, свойства и превращения. Все вещества состоят из атомов. Атомы могут объединяться в молекулы. Например, молекула воды H₂O состоит из двух атомов водорода и одного атома кислорода. Химические реакции приводят к образованию новых веществ.",
-  questions:[
-   {q:"Из чего состоят молекулы воды?",a:["Из двух атомов водорода и одного кислорода","Из двух атомов кислорода","Только из водорода"],correct:0},
-   {q:"Что изучает химия?",a:["Только растения","Вещества и их превращения","Только движение планет"],correct:1}
-  ]
- },
- biology:{
-  title:"Биология — клетка",
-  text:"Биология изучает живые организмы. Клетка является основной структурной и функциональной единицей живого организма. В клетке находятся структуры, выполняющие разные функции. Ядро хранит наследственную информацию, а клеточная мембрана отделяет клетку от окружающей среды.",
-  questions:[
-   {q:"Что является основной единицей живого организма?",a:["Клетка","Камень","Молекула воды"],correct:0},
-   {q:"Где хранится наследственная информация клетки?",a:["В клеточной стенке","В ядре","В воде"],correct:1}
-  ]
- },
- physics:{
-  title:"Физика — магнетизм",
-  text:"Физика изучает природу, движение, энергию и взаимодействие тел. Магнит создаёт магнитное поле. У обычного магнита есть два полюса: северный и южный. Разноимённые полюса притягиваются, а одноимённые отталкиваются. Магнитное поле можно обнаружить с помощью специальных приборов.",
-  questions:[
-   {q:"Сколько полюсов у обычного магнита?",a:["Один","Два","Четыре"],correct:1},
-   {q:"Что происходит с разноимёнными полюсами?",a:["Они притягиваются","Они исчезают","Они отталкиваются"],correct:0}
-  ]
- },
- informatics:{
-  title:"Информатика — алгоритмы",
-  text:"Информатика изучает информацию, способы её обработки, хранения и передачи. Алгоритм — это точная последовательность действий для решения задачи. Программа представляет собой алгоритм, записанный на языке программирования. Компьютер выполняет команды в соответствии с инструкциями программы.",
-  questions:[
-   {q:"Что такое алгоритм?",a:["Случайный набор символов","Последовательность действий для решения задачи","Только изображение"],correct:1},
-   {q:"Что выполняет компьютер?",a:["Команды программы","Только фотографии","Только музыку"],correct:0}
-  ]
- }
+const subjects={
+chemistry:{
+name:"Химия",
+title:"Химия — строение вещества",
+lesson:"Химия изучает вещества, их состав, строение, свойства и превращения. Все вещества состоят из атомов. Атомы могут объединяться в молекулы. Например, молекула воды H₂O состоит из двух атомов водорода и одного атома кислорода.",
+practice:"Практика: вспомни формулу воды. Она состоит из двух атомов водорода и одного атома кислорода.",
+questions:[
+{q:"Из каких атомов состоит молекула воды?",a:["Из двух атомов водорода и одного кислорода","Из двух атомов кислорода","Только из водорода"],c:0},
+{q:"Что изучает химия?",a:["Только растения","Вещества и их превращения","Только движение планет"],c:1}
+]},
+biology:{
+name:"Биология",
+title:"Биология — клетка",
+lesson:"Биология изучает живые организмы. Клетка является основной структурной и функциональной единицей живого организма. Ядро хранит наследственную информацию, а клеточная мембрана отделяет клетку от окружающей среды.",
+practice:"Практика: найди в тексте органоид, который хранит наследственную информацию. Это ядро.",
+questions:[
+{q:"Что является основной единицей живого организма?",a:["Клетка","Камень","Молекула воды"],c:0},
+{q:"Где хранится наследственная информация?",a:["В ядре","В воде","В клеточной мембране"],c:0}
+]},
+physics:{
+name:"Физика",
+title:"Физика — магнетизм",
+lesson:"Физика изучает природу, движение, энергию и взаимодействие тел. Магнит создаёт магнитное поле. У обычного магнита есть два полюса: северный и южный. Разноимённые полюса притягиваются, а одноимённые отталкиваются.",
+practice:"Практика: запомни правило: разноимённые полюса притягиваются, одноимённые отталкиваются.",
+questions:[
+{q:"Сколько полюсов у обычного магнита?",a:["Один","Два","Четыре"],c:1},
+{q:"Что происходит с разноимёнными полюсами?",a:["Они притягиваются","Они исчезают","Они отталкиваются"],c:0}
+]},
+informatics:{
+name:"Информатика",
+title:"Информатика — алгоритмы",
+lesson:"Информатика изучает информацию, способы её обработки, хранения и передачи. Алгоритм — это точная последовательность действий для решения задачи. Программа представляет собой алгоритм, записанный на языке программирования.",
+practice:"Практика: представь рецепт как последовательность шагов. Это пример алгоритма.",
+questions:[
+{q:"Что такое алгоритм?",a:["Случайный набор символов","Последовательность действий для решения задачи","Только изображение"],c:1},
+{q:"Что выполняет компьютер?",a:["Команды программы","Только фотографии","Только музыку"],c:0}
+]}
 };
 
-let currentSubject = null;
-let questionIndex = 0;
-let correctAnswers = 0;
-let score = Number(localStorage.getItem("academyScore") || 0);
-let completed = JSON.parse(localStorage.getItem("academyCompleted") || "[]");
-let answered = false;
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+let score=Number(localStorage.getItem("academyScoreV2")||0);
+let completed=JSON.parse(localStorage.getItem("academyCompletedV2")||"[]");
+let chosen=localStorage.getItem("academyFaculty")||"";
+let practiceDone=JSON.parse(localStorage.getItem("academyPracticeV2")||"[]");
+let active="",qIndex=0,right=0,answered=false;
 
-function updateProgress(){
- $("score").textContent = score;
- $("completed").textContent = completed.length;
- localStorage.setItem("academyScore",String(score));
- localStorage.setItem("academyCompleted",JSON.stringify(completed));
+function save(){
+localStorage.setItem("academyScoreV2",score);
+localStorage.setItem("academyCompletedV2",JSON.stringify(completed));
+localStorage.setItem("academyPracticeV2",JSON.stringify(practiceDone));
+localStorage.setItem("academyFaculty",chosen);
+updateStats();
 }
 
-function hideScreens(){
- $("menu").style.display="none";
- $("lesson").style.display="none";
- $("quiz").style.display="none";
+function updateStats(){
+$("score").textContent=score;
+$("completed").textContent=completed.length;
+$("chosen").textContent=chosen?subjects[chosen].name:"не выбран";
 }
 
-function showMenu(){
- hideScreens();
- $("menu").style.display="block";
+function toast(t){
+$("toast").textContent=t;
+$("toast").style.display="block";
+clearTimeout(toast.timer);
+toast.timer=setTimeout(()=>$("toast").style.display="none",2600);
+}
+
+function hidePanels(){
+document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+}
+
+function showChoose(){
+hidePanels();
+$("choosePanel").style.display="block";
+}
+
+function selectFaculty(id){
+chosen=id;
+save();
+hidePanels();
+toast("Выбран факультатив: "+subjects[id].name+". Найди его аудиторию.");
+}
+
+document.querySelectorAll(".faculty").forEach(b=>{
+b.addEventListener("click",()=>selectFaculty(b.dataset.faculty));
+});
+
+function distanceTo(pos){
+const p=$("player").object3D.position;
+return Math.hypot(p.x-pos.x,p.z-pos.z);
+}
+
+const doorPositions={
+chemistry:{x:-8,z:-8.45},
+biology:{x:8,z:-8.45},
+physics:{x:-8,z:5.85},
+informatics:{x:8,z:5.85}
+};
+
+function openFaculty(id){
+if(!chosen){
+showChoose();
+toast("Сначала выбери факультатив.");
+return;
+}
+if(id!==chosen){
+toast("Это другая аудитория. Твой факультатив: "+subjects[chosen].name+".");
+return;
+}
+if(distanceTo(doorPositions[id])>4.2){
+toast("Подойди ближе к панели входа.");
+return;
+}
+openLesson(id);
 }
 
 function openLesson(id){
- currentSubject=id;
- const lesson=lessons[id];
- $("lessonTitle").textContent=lesson.title;
- $("lessonText").textContent=lesson.text;
- hideScreens();
- $("lesson").style.display="block";
+active=id;
+const s=subjects[id];
+$("lessonTitle").textContent=s.title;
+$("lessonText").textContent=s.lesson;
+$("practiceText").textContent=s.practice;
+
+const done=practiceDone.includes(id);
+$("practiceBtn").disabled=done;
+$("practiceBtn").textContent=done?"Практика выполнена ✓":"Выполнить практику (+20)";
+$("testBtn").disabled=!done;
+
+hidePanels();
+$("lessonPanel").style.display="block";
 }
 
+document.querySelectorAll(".doorMarker").forEach(el=>{
+el.addEventListener("click",()=>openFaculty(el.dataset.faculty));
+});
+
+window.addEventListener("keydown",e=>{
+if(e.key.toLowerCase()==="e"){
+if(!chosen){
+showChoose();
+return;
+}
+let nearest=null,best=999;
+for(const [id,p] of Object.entries(doorPositions)){
+const d=distanceTo(p);
+if(d<best){best=d;nearest=id;}
+}
+if(best<4.2)openFaculty(nearest);
+else toast("Подойди к панели входа в аудиторию.");
+}
+});
+
+$("practiceBtn").addEventListener("click",()=>{
+if(!practiceDone.includes(active)){
+practiceDone.push(active);
+score+=20;
+save();
+$("practiceBtn").disabled=true;
+$("practiceBtn").textContent="Практика выполнена ✓";
+$("testBtn").disabled=false;
+toast("Практическое задание выполнено! +20 баллов.");
+}
+});
+
+$("testBtn").addEventListener("click",startQuiz);
+$("closeLesson").addEventListener("click",hidePanels);
+
 function startQuiz(){
- questionIndex=0;
- correctAnswers=0;
- showQuestion();
- hideScreens();
- $("quiz").style.display="block";
+qIndex=0;
+right=0;
+showQuestion();
+hidePanels();
+$("quizPanel").style.display="block";
 }
 
 function showQuestion(){
- const item=lessons[currentSubject].questions[questionIndex];
- answered=false;
- $("quizTitle").textContent="Проверка знаний — "+lessons[currentSubject].title;
- $("question").textContent=(questionIndex+1)+". "+item.q;
- $("answers").innerHTML="";
- $("message").textContent="";
- $("nextQuestion").classList.add("hidden");
- $("finishQuiz").classList.add("hidden");
+const item=subjects[active].questions[qIndex];
+answered=false;
+$("quizTitle").textContent="Тест: "+subjects[active].name;
+$("question").textContent=(qIndex+1)+". "+item.q;
+$("answers").innerHTML="";
+$("feedback").textContent="";
+$("nextBtn").style.display="none";
+$("finishBtn").style.display="none";
 
- item.a.forEach((answer,index)=>{
-  const button=document.createElement("button");
-  button.textContent=answer;
-  button.addEventListener("click",()=>chooseAnswer(index));
-  $("answers").appendChild(button);
- });
+item.a.forEach((a,i)=>{
+const b=document.createElement("button");
+b.textContent=a;
+b.addEventListener("click",()=>answer(i));
+$("answers").appendChild(b);
+});
 }
 
-function chooseAnswer(index){
- if(answered)return;
- answered=true;
- const item=lessons[currentSubject].questions[questionIndex];
- const buttons=$("answers").querySelectorAll("button");
- buttons.forEach(b=>b.disabled=true);
+function answer(i){
+if(answered)return;
+answered=true;
+const item=subjects[active].questions[qIndex];
+[...$("answers").children].forEach(b=>b.disabled=true);
 
- if(index===item.correct){
-  correctAnswers++;
-  $("message").textContent="Правильно! Отличная работа.";
-  $("message").style.color="#7df5ad";
- }else{
-  $("message").textContent="Пока неверно. Правильный ответ: "+item.a[item.correct];
-  $("message").style.color="#ffc1a1";
- }
-
- if(questionIndex<lessons[currentSubject].questions.length-1){
-  $("nextQuestion").classList.remove("hidden");
- }else{
-  $("finishQuiz").classList.remove("hidden");
- }
+if(i===item.c){
+right++;
+score+=10;
+save();
+$("feedback").textContent="Верно! +10 баллов";
+$("feedback").style.color="#7df5ad";
+}else{
+$("feedback").textContent="Неверно. Правильный ответ: "+item.a[item.c];
+$("feedback").style.color="#ffc1a1";
 }
 
-function nextQuestion(){
- questionIndex++;
- showQuestion();
+if(qIndex<subjects[active].questions.length-1){
+$("nextBtn").style.display="inline-block";
+}else{
+$("finishBtn").style.display="inline-block";
+}
 }
 
-function finishQuiz(){
- const total=lessons[currentSubject].questions.length;
- const gained=correctAnswers*10;
- score+=gained;
-
- if(correctAnswers===total && !completed.includes(currentSubject)){
-  completed.push(currentSubject);
- }
-
- updateProgress();
- hideScreens();
- $("lesson").style.display="block";
- $("lessonTitle").textContent="Результат обучения";
- $("lessonText").textContent=
-  "Правильных ответов: "+correctAnswers+" из "+total+
-  ". Получено баллов: "+gained+
-  ". "+(correctAnswers===total?"Поздравляем! Урок успешно пройден.":"Продолжай обучение и попробуй ещё раз.");
- $("startQuiz").textContent="Повторить тест";
-}
-
-function resetProgress(){
- if(!confirm("Ты действительно хочешь сбросить все результаты обучения?"))return;
- score=0;
- completed=[];
- updateProgress();
- showMenu();
-}
-
-document.querySelectorAll(".subject").forEach(button=>{
- button.addEventListener("click",()=>openLesson(button.dataset.subject));
+$("nextBtn").addEventListener("click",()=>{
+qIndex++;
+showQuestion();
 });
 
-$("startQuiz").addEventListener("click",startQuiz);
-$("backMenu").addEventListener("click",showMenu);
-$("nextQuestion").addEventListener("click",nextQuestion);
-$("finishQuiz").addEventListener("click",finishQuiz);
-$("showMenu").addEventListener("click",showMenu);
-$("resetProgress").addEventListener("click",resetProgress);
+$("finishBtn").addEventListener("click",()=>{
+let bonus=0;
 
-updateProgress();
-showMenu();
+if(right===subjects[active].questions.length&&!completed.includes(active)){
+completed.push(active);
+bonus=100;
+score+=bonus;
+}
 
-// Создаём декоративные колонны
-window.addEventListener("load",()=>{
- const group=document.querySelector("#columns");
- [-10,10].forEach(x=>{
-  [-2,-6,-10].forEach(z=>{
-   const column=document.createElement("a-cylinder");
-   column.setAttribute("position",`${x} 1.8 ${z}`);
-   column.setAttribute("radius","0.22");
-   column.setAttribute("height","3.6");
-   column.setAttribute("material","color:#385c73;metalness:0.75;roughness:0.3");
-   group.appendChild(column);
-  });
- });
+save();
+hidePanels();
+
+$("resultText").textContent=
+"Правильных ответов: "+right+" из "+subjects[active].questions.length+
+". Баллы за ответы: "+(right*10)+
+". Бонус за первое полное прохождение факультатива: "+bonus+
+". Общий счёт: "+score+".";
+
+$("resultPanel").style.display="block";
 });
+
+$("resultClose").addEventListener("click",hidePanels);
+
+$("profileBtn").addEventListener("click",showProfile);
+$("profileClose").addEventListener("click",hidePanels);
+
+function showProfile(){
+const n=chosen?subjects[chosen].name:"не выбран";
+
+$("profileText").textContent=
+"Твой факультатив: "+n+
+". Всего баллов: "+score+
+". Успешно завершено факультативов: "+completed.length+" из 4"+
+". Практика выполнена: "+practiceDone.length+" из 4.";
+
+hidePanels();
+$("profilePanel").style.display="block";
+}
+
+function changeFaculty(){
+chosen="";
+save();
+hidePanels();
+showChoose();
+}
+
+$("changeFaculty").addEventListener("click",changeFaculty);
+
+$("changeBtn").addEventListener("click",()=>{
+if(chosen){
+if(confirm("Сменить факультатив? Текущий прогресс сохранится.")){
+changeFaculty();
+}
+}else{
+showChoose();
+}
+});
+
+if(!chosen)showChoose();
+updateStats();
 </script>
 </body>
 </html>
