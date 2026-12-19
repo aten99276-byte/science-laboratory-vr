@@ -208,12 +208,13 @@
   <a-entity id="rig" position="0 0 5">
     <a-camera position="0 1.65 0" wasd-controls="acceleration:18"
       look-controls="pointerLockEnabled:false">
-      <a-cursor
-        raycaster="objects:.interactive; far:12"
-        fuse="false"
-        material="color:#64eaff; shader:flat"
-        geometry="primitive:ring; radiusInner:0.012; radiusOuter:0.02">
-      </a-cursor>
+     <a-cursor
+  raycaster="objects: .interactive; far: 20"
+  fuse="false"
+  color="#00ffff"
+  material="shader: flat; color: #00ffff"
+  geometry="primitive: ring; radiusInner: 0.015; radiusOuter: 0.025">
+</a-cursor>
     </a-camera>
     <a-entity laser-controls="hand:right"
       raycaster="objects:.interactive; far:15"
