@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Научная лаборатория VR</title>
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+<style>
+  body { margin:0; font-family:Arial,sans-serif; }
+  #help {
+    position:fixed; z-index:10; left:12px; top:12px;
+    background:rgba(8,20,35,.88); color:white;
+    padding:12px 16px; border-radius:10px;
+    max-width:290px; line-height:1.5; font-size:14px;
+  }
+  #panel {
+    display:none; position:fixed; z-index:20;
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(390px,85vw); background:rgba(8,24,43,.96);
+    color:white; padding:24px; border:1px solid #55c9e8;
+    border-radius:15px; text-align:center;
+    box-shadow:0 0 35px #168bb4;
+  }
+  #panel h2 { color:#69dafa; }
+  #panel button {
+    padding:11px 22px; border:0; border-radius:8px;
+    background:#168bb4; color:white; font-size:16px; cursor:pointer;
+  }
+  #status {
+    position:fixed; z-index:10; right:12px; top:12px;
+    color:white; background:rgba(8,20,35,.85);
+    padding:10px 14px; border-radius:9px;
+  }
+</style>
+</head>
+<body>
+
+<div id="help">
+  <b>НАУЧНАЯ ЛАБОРАТОРИЯ VR</b><br>
+  WASD — движение<br>
+  Мышь — осмотр вокруг<br>
+  Нажми на объект — изучить эксперимент<br>
+  В VR нажимай на объекты лазерным указателем.
+</div>
+<div id="status">Изучено: <span id="count">0</span> / 5</div>
+
+<div id="panel">
+  <h2 id="panelTitle">Эксперимент</h2>
+  <p id="panelText"></p>
+  <button onclick="closePanel()">Продолжить</button>
+</div>
+
+<a-scene
+  renderer="antialias:true; colorManagement:true; physicallyCorrectLights:true; shadows:true"
+  background="color:#111c2b"
+  vr-mode-ui="enabled:true"
+  shadow="type:pcfsoft">
+
+  <a-assets>
+    <a-mixin id="metal" material="color:#647b8d; metalness:0.8; roughness:0.25"></a-mixin>
+    <a-mixin id="glass" material="color:#b5eaff; opacity:0.28; transparent:true; roughness:0.08; metalness:0.1"></a-mixin>
+  </a-assets>
+
+  <!-- ОСВЕЩЕНИЕ -->
+  <a-light type="ambient" color="#a7c5df" intensity="0.65"></a-light>
+  <a-light type="directional" position="-5 9 4" intensity="1.7"
+           cast-shadow="true" shadow-mapSize="2048 2048"></a-light>
+  <a-light type="point" position="0 3 0" color="#39bce8" intensity="1.1" distance="13"></a-light>
+
+  <!-- ПОМЕЩЕНИЕ -->
+  <a-box position="0 -0.15 0" width="22" height="0.3" depth="22"
+         material="color:#263849; roughness:0.35" shadow="receive:true"></a-box>
+  <a-box position="0 5.5 0" width="22" height="0.2" depth="22"
+         material="color:#172635"></a-box>
+
+  <a-box position="0 2.7 -10.8" width="22" height="5.5" depth="0.25"
+         material="color:#243b4d"></a-box>
+  <a-box position="-10.8 2.7 0" width="0.25" height="5.5" depth="22"
+         material="color:#243b4d"></a-box>
+  <a-box position="10.8 2.7 0" width="0.25" height="5.5" depth="22"
+         material="color:#243b4d"></a-box>
+
+  <!-- СВЕТЯЩИЕСЯ ПОЛОСЫ -->
+  <a-box position="0 0.02 -10.6" width="20" height="0.035" depth="0.04"
+         material="color:#28c9f5; emissive:#28c9f5; emissiveIntensity:2"></a-box>
+  <a-box position="-10.6 0.02 0" width="0.04" height="0.035" depth="20"
+         material="color:#28c9f5; emissive:#28c9f5; emissiveIntensity:2"></a-box>
+
+  <!-- ЦЕНТРАЛЬНАЯ ТАБЛИЧКА -->
+  <a-entity position="0 3.8 -10.55"
+    text="value:НАУЧНО-ИССЛЕДОВАТЕЛЬСКИЙ ЦЕНТР; align:center; color:#8deaff; width:8; font:roboto"></a-entity>
+
+  <!-- РАБОЧИЕ СТОЛЫ -->
+  <a-box position="-5 1 -3" width="5" height="0.18" depth="2"
+         material="color:#344c5d; metalness:0.6" shadow></a-box>
+  <a-box position="5 1 -3" width="5" height="0.18" depth="2"
+         material="color:#344c5d; metalness:0.6" shadow></a-box>
+  <a-box position="-5 1 -8" width="5" height="0.18" depth="2"
+         material="color:#344c5d; metalness:0.6" shadow></a-box>
+  <a-box position="5 1 -8" width="5" height="0.18" depth="2"
+         material="color:#344c5d; metalness:0.6" shadow></a-box>
+
+  <!-- НОЖКИ СТОЛОВ -->
+  <a-entity id="legs"></a-entity>
+
+  <!-- ХИМИЧЕСКАЯ КОЛБА -->
+  <a-entity id="chemistry" position="-5 1.1 -3" class="interactive"
+    experiment="title:Химическая лаборатория;
+    description:Колба используется для проведения химических реакций. Внутри находится окрашенная жидкость. Изучай свойства веществ и наблюдай за изменениями. В настоящей лаборатории нельзя смешивать неизвестные вещества без разрешения преподавателя."
+    geometry="primitive:sphere; radius:0.01"
+    material="opacity:0">
+    <a-sphere position="0 0.42 0" radius="0.48" mixin="glass" shadow></a-sphere>
+    <a-cylinder position="0 0.95 0" radius="0.18" height="0.65" mixin="glass"></a-cylinder>
+    <a-sphere position="0 0.25 0" radius="0.37"
+      material="color:#19b9e8; opacity:0.8; transparent:true; roughness:0.15"></a-sphere>
+    <a-cylinder position="0 0.15 0" radius="0.32" height="0.12"
+      material="color:#1689b5; opacity:0.8; transparent:true"></a-cylinder>
+    <a-torus position="0 1.28 0" radius="0.2" radius-tubular="0.035"
+      mixin="metal"></a-torus>
+    <a-torus position="0 0.42 0" rotation="90 0 0"
+      radius="0.47" radius-tubular="0.018"
+      material="color:#e0faff; opacity:0.6; transparent:true"></a-torus>
+  </a-entity>
+
+  <!-- ПРОБИРКИ -->
+  <a-entity position="-3.7 1.1 -3">
+    <a-cylinder position="0 0.48 0" radius="0.13" height="0.95"
+      mixin="glass"></a-cylinder>
+    <a-cylinder position="0 0.22 0" radius="0.12" height="0.35"
+      material="color:#df5b9b; opacity:0.8; transparent:true"></a-cylinder>
+    <a-cylinder position="0 0.98 0" radius="0.15" height="0.08"
+      mixin="metal"></a-cylinder>
+    <a-cylinder position="0.48 0.48 0" radius="0.13" height="0.95"
+      mixin="glass"></a-cylinder>
+    <a-cylinder position="0.48 0.25 0" radius="0.12" height="0.4"
+      material="color:#e5c33c; opacity:0.8; transparent:true"></a-cylinder>
+    <a-cylinder position="0.48 0.98 0" radius="0.15" height="0.08"
+      mixin="metal"></a-cylinder>
+  </a-entity>
+
+  <!-- МИКРОСКОП -->
+  <a-entity id="biology" position="-5 1.1 -8" class="interactive"
+    experiment="title:Биологическая лаборатория;
+    description:Микроскоп позволяет рассматривать объекты, которые невозможно увидеть невооружённым глазом. Учёные используют его для изучения клеток, тканей и микроорганизмов. Клетка является основной структурной единицей живых организмов.">
+    <a-cylinder position="0 0.12 0" radius="0.55" height="0.12" mixin="metal"></a-cylinder>
+    <a-cylinder position="0 0.45 0" radius="0.13" height="0.55" mixin="metal"></a-cylinder>
+    <a-torus position="0 0.75 0" rotation="90 0 0"
+      radius="0.35" radius-tubular="0.09" mixin="metal"></a-torus>
+    <a-cylinder position="0 1.15 -0.28" rotation="45 0 0"
+      radius="0.11" height="0.85" mixin="metal"></a-cylinder>
+    <a-cylinder position="0 1.5 -0.57" rotation="45 0 0"
+      radius="0.14" height="0.3"
+      material="color:#8ce8ff; metalness:0.7; roughness:0.15"></a-cylinder>
+    <a-box position="0 0.72 0" width="0.65" height="0.06" depth="0.65"
+      material="color:#9ac6d6; metalness:0.5"></a-box>
+    <a-light type="point" position="0 0.85 0" color="#69dcff" intensity="0.8" distance="2"></a-light>
+  </a-entity>
+
+  <!-- МОЛЕКУЛЯРНАЯ МОДЕЛЬ -->
+  <a-entity id="molecules" position="5 1.1 -8" class="interactive"
+    experiment="title:Молекулярная лаборатория;
+    description:Молекулы состоят из атомов, связанных между собой химическими связями. Модель показывает структуру молекулы воды H₂O: два атома водорода соединены с одним атомом кислорода. Молекулы находятся в постоянном движении.">
+    <a-sphere position="0 0.8 0" radius="0.38"
+      material="color:#df4747; roughness:0.2" shadow></a-sphere>
+    <a-sphere position="-0.55 0.35 0" radius="0.23"
+      material="color:#e9f4ff; roughness:0.2"></a-sphere>
+    <a-sphere position="0.55 0.35 0" radius="0.23"
+      material="color:#e9f4ff; roughness:0.2"></a-sphere>
+    <a-cylinder position="-0.28 0.56 0" rotation="0 0 -40"
+      height="0.62" radius="0.07" mixin="metal"></a-cylinder>
+    <a-cylinder position="0.28 0.56 0" rotation="0 0 40"
+      height="0.62" radius="0.07" mixin="metal"></a-cylinder>
+    <a-entity position="0 1.55 0"
+      text="value:H₂O; align:center; color:#8deaff; width:3"></a-entity>
+  </a-entity>
+
+  <!-- ФИЗИЧЕСКИЙ ЭКСПЕРИМЕНТ: МАГНИТ -->
+  <a-entity id="physics" position="5 1.1 -3" class="interactive"
+    experiment="title:Физическая лаборатория;
+    description:Магнит создаёт магнитное поле — область пространства, в которой действуют магнитные силы. Магниты притягивают некоторые металлические предметы, например железо. Магнитные полюса обозначаются N и S.">
+    <a-box position="0 0.2 0" width="1.7" height="0.35" depth="0.5"
+      material="color:#b72d3b; metalness:0.5"></a-box>
+    <a-box position="0.47 0.2 0" width="0.75" height="0.36" depth="0.52"
+      material="color:#315bc4"></a-box>
+    <a-entity position="-0.48 0.45 0.27"
+      text="value:N; color:white; align:center; width:1"></a-entity>
+    <a-entity position="0.48 0.45 0.27"
+      text="value:S; color:white; align:center; width:1"></a-entity>
+    <a-torus position="0 0.65 0" rotation="90 0 0"
+      radius="0.8" radius-tubular="0.018"
+      material="color:#50caff; emissive:#1599d0; emissiveIntensity:1.2"></a-torus>
+    <a-torus position="0 0.85 0" rotation="90 0 0"
+      radius="1.05" radius-tubular="0.014"
+      material="color:#50caff; opacity:0.65; transparent:true"></a-torus>
+  </a-entity>
+
+  <!-- ЦЕНТРАЛЬНЫЙ ЭКРАН -->
+  <a-box position="0 2.4 -9.8" width="4.5" height="2.1" depth="0.12"
+    material="color:#071725; metalness:0.5"></a-box>
+  <a-entity position="0 3 -9.7"
+    text="value:ЦЕНТР НАУКИ; align:center; color:#65ddff; width:4"></a-entity>
+  <a-entity position="0 2.45 -9.7"
+    text="value:ИССЛЕДУЙ • ЭКСПЕРИМЕНТИРУЙ • УЗНАВАЙ; align:center; color:#ffffff; width:3.8"></a-entity>
+  <a-entity position="0 1.95 -9.7"
+    text="value:Найди пять научных объектов; align:center; color:#9acfe3; width:3.8"></a-entity>
+
+  <!-- КАМЕРА И УПРАВЛЕНИЕ -->
+  <a-entity id="rig" position="0 0 5">
+    <a-camera position="0 1.65 0" wasd-controls="acceleration:18"
+      look-controls="pointerLockEnabled:false">
+      <a-cursor
+        raycaster="objects:.interactive; far:12"
+        fuse="false"
+        material="color:#64eaff; shader:flat"
+        geometry="primitive:ring; radiusInner:0.012; radiusOuter:0.02">
+      </a-cursor>
+    </a-camera>
+    <a-entity laser-controls="hand:right"
+      raycaster="objects:.interactive; far:15"
+      line="color:#63dfff; opacity:0.8"></a-entity>
+    <a-entity laser-controls="hand:left"
+      raycaster="objects:.interactive; far:15"
+      line="color:#63dfff; opacity:0.8"></a-entity>
+  </a-entity>
+
+</a-scene>
+
+<script>
+let studied = new Set();
+
+function showPanel(title, description) {
+  document.getElementById("panelTitle").textContent = title;
+  document.getElementById("panelText").textContent = description;
+  document.getElementById("panel").style.display = "block";
+}
+
+function closePanel() {
+  document.getElementById("panel").style.display = "none";
+}
+
+AFRAME.registerComponent("experiment", {
+  schema: {
+    title: {type:"string"},
+    description: {type:"string"}
+  },
+  init: function() {
+    this.el.classList.add("interactive");
+    this.el.setAttribute("data-title", this.data.title);
+    this.el.addEventListener("click", () => {
+      showPanel(this.data.title, this.data.description);
+      if (!studied.has(this.data.title)) {
+        studied.add(this.data.title);
+        document.getElementById("count").textContent = studied.size;
+      }
+    });
+  }
+});
+
+// Добавляем ножки столов программно
+window.addEventListener("load", () => {
+  const legs = document.querySelector("#legs");
+  const positions = [
+    [-7, -3],[-3, -3],[-7, -8],[-3, -8],
+    [3, -3],[7, -3],[3, -8],[7, -8]
+  ];
+  positions.forEach(([x,z]) => {
+    [-0.75,0.75].forEach(offset => {
+      const leg = document.createElement("a-box");
+      leg.setAttribute("position", `${x} 0.48 ${z+offset}`);
+      leg.setAttribute("width","0.13");
+      leg.setAttribute("height","0.95");
+      leg.setAttribute("depth","0.13");
+      leg.setAttribute("material","color:#526b7b; metalness:0.8");
+      legs.appendChild(leg);
+    });
+  });
+});
+</script>
+</body>
+</html>
